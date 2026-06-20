@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LexiUz Pro — Ingliz Tili O'rganish Platformasi</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --gold:#F5C842;--gold2:#E8A800;--gold3:#FFF0A0;--gold4:#B8860B;
+  --dark:#0A0800;--dark2:#120F02;--dark3:#1A1500;--dark4:#221C00;
+  --card:#1C1700;--card2:#251E00;--card3:#2E2500;
+  --text:#F5E6C8;--text2:#C4A96B;--text3:#7A6A40;
+  --border:rgba(245,200,66,0.15);--border2:rgba(245,200,66,0.3);
+  --glow:0 0 30px rgba(245,200,66,0.15);
+  --glow2:0 0 60px rgba(245,200,66,0.25);
+  --grad:linear-gradient(135deg,#F5C842,#E8A800);
+  --grad2:linear-gradient(135deg,#FFF0A0,#F5C842);
+  --grad3:linear-gradient(135deg,#B8860B,#F5C842,#FFF0A0);
+  --r:14px;--r2:20px;--r3:28px;
+}
+html{scroll-behavior:smooth}
+body{background:var(--dark);color:var(--text);font-family:'Inter',sans-serif;min-height:100vh;overflow-x:hidden}
+
+/* 3D CANVAS BG */
+#bg-canvas{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:0.6}
+
+/* SIDEBAR NAV */
+.sidebar{
+  position:fixed;left:0;top:0;height:100vh;width:72px;
+  background:rgba(10,8,0,0.95);border-right:1px solid var(--border);
+  display:flex;flex-direction:column;align-items:center;padding:1.2rem 0;
+  z-index:100;backdrop-filter:blur(20px);transition:width .3s;
+  gap:0;
+}
+.sidebar:hover{width:200px}
+.sidebar-logo{
+  width:44px;height:44px;border-radius:12px;
+  background:var(--grad);display:flex;align-items:center;justify-content:center;
+  font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:1.1rem;color:#000;
+  margin-bottom:1.5rem;flex-shrink:0;cursor:pointer;
+  box-shadow:0 0 20px rgba(245,200,66,0.4);
+}
+.nav-item{
+  width:100%;display:flex;align-items:center;gap:14px;
+  padding:12px 14px;cursor:pointer;border:none;background:none;
+  color:var(--text3);font-family:'Inter',sans-serif;font-size:0.85rem;
+  transition:all .2s;border-left:3px solid transparent;white-space:nowrap;overflow:hidden;
+}
+.nav-item:hover{color:var(--gold);background:rgba(245,200,66,0.05);border-left-color:rgba(245,200,66,0.3)}
+.nav-item.active{color:var(--gold);background:rgba(245,200,66,0.08);border-left-color:var(--gold)}
+.nav-icon{font-size:1.3rem;flex-shrink:0;width:24px;text-align:center}
+.nav-label{opacity:0;transition:opacity .2s;font-weight:500}
+.sidebar:hover .nav-label{opacity:1}
+.sidebar-bottom{margin-top:auto;width:100%}
+
+/* MAIN CONTENT */
+.main{margin-left:72px;min-height:100vh;position:relative;z-index:1}
+.page{display:none;padding:2rem}
+.page.active{display:block}
+
+/* HERO */
+.hero-section{
+  min-height:100vh;display:flex;flex-direction:column;justify-content:center;
+  padding:4rem 3rem;position:relative;overflow:hidden;
+}
+.hero-eyebrow{
+  display:inline-flex;align-items:center;gap:8px;
+  background:rgba(245,200,66,0.1);border:1px solid var(--border2);
+  border-radius:50px;padding:6px 16px;font-size:0.75rem;
+  color:var(--gold);font-weight:500;letter-spacing:1px;text-transform:uppercase;
+  margin-bottom:2rem;width:fit-content;
+}
+.hero-eyebrow::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--gold);animation:blink 2s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.3}}
+.hero-title{
+  font-family:'Space Grotesk',sans-serif;font-size:clamp(2.5rem,5vw,5rem);
+  font-weight:700;line-height:1.05;margin-bottom:1.5rem;
+}
+.hero-title .line1{display:block;color:var(--text)}
+.hero-title .line2{
+  display:block;background:var(--grad3);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  background-clip:text;
+}
+.hero-sub{color:var(--text2);font-size:1.1rem;line-height:1.7;max-width:500px;margin-bottom:3rem}
+.hero-cta{display:flex;gap:1rem;flex-wrap:wrap}
+.btn-primary{
+  background:var(--grad);color:#000;border:none;border-radius:50px;
+  padding:1rem 2rem;font-size:0.95rem;font-weight:600;cursor:pointer;
+  font-family:'Inter',sans-serif;transition:all .2s;
+  box-shadow:0 0 30px rgba(245,200,66,0.3);
+}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 0 50px rgba(245,200,66,0.5)}
+.btn-secondary{
+  background:transparent;color:var(--gold);border:1px solid var(--border2);
+  border-radius:50px;padding:1rem 2rem;font-size:0.95rem;font-weight:500;
+  cursor:pointer;font-family:'Inter',sans-serif;transition:all .2s;
+}
+.btn-secondary:hover{background:rgba(245,200,66,0.08);border-color:var(--gold)}
+
+/* STATS ROW */
+.hero-stats{display:flex;gap:3rem;margin-top:4rem;padding-top:3rem;border-top:1px solid var(--border);flex-wrap:wrap}
+.hero-stat .num{font-family:'Space Grotesk',sans-serif;font-size:2.2rem;font-weight:700;background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hero-stat .lbl{font-size:0.8rem;color:var(--text3);margin-top:2px;text-transform:uppercase;letter-spacing:1px}
+
+/* FLOATING CARDS on hero */
+.hero-float{position:absolute;right:5%;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:1rem;pointer-events:none}
+.float-card{
+  background:rgba(28,23,0,0.9);border:1px solid var(--border2);
+  border-radius:var(--r);padding:1rem 1.4rem;min-width:220px;
+  backdrop-filter:blur(20px);box-shadow:var(--glow);
+}
+.float-card .fc-en{font-family:'Space Grotesk',sans-serif;font-size:1.1rem;font-weight:600;color:var(--gold)}
+.float-card .fc-uz{font-size:0.85rem;color:var(--text2);margin-top:3px}
+.float-card .fc-topic{font-size:0.7rem;color:var(--text3);margin-top:6px;text-transform:uppercase;letter-spacing:1px}
+.float-card:nth-child(1){animation:float1 4s ease-in-out infinite}
+.float-card:nth-child(2){animation:float2 4s ease-in-out infinite 0.5s}
+.float-card:nth-child(3){animation:float3 4s ease-in-out infinite 1s}
+@keyframes float1{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-10px) rotate(1deg)}}
+@keyframes float2{0%,100%{transform:translateY(0) rotate(1deg)}50%{transform:translateY(-8px) rotate(-1deg)}}
+@keyframes float3{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+
+/* SEARCH BAR */
+.search-section{padding:0 3rem 2rem;max-width:800px}
+.search-container{position:relative}
+.search-bar{
+  width:100%;background:var(--card);border:1.5px solid var(--border2);
+  border-radius:var(--r3);padding:1.1rem 1.5rem 1.1rem 3.5rem;
+  font-size:1rem;color:var(--text);font-family:'Inter',sans-serif;
+  outline:none;transition:all .3s;
+}
+.search-bar:focus{border-color:var(--gold);box-shadow:0 0 30px rgba(245,200,66,0.15)}
+.search-bar::placeholder{color:var(--text3)}
+.search-icon-wrap{position:absolute;left:1.2rem;top:50%;transform:translateY(-50%);color:var(--gold);font-size:1.1rem}
+.search-results{
+  position:absolute;top:calc(100% + 8px);left:0;right:0;
+  background:var(--card2);border:1px solid var(--border2);border-radius:var(--r2);
+  max-height:400px;overflow-y:auto;z-index:50;display:none;
+  box-shadow:0 20px 60px rgba(0,0,0,0.6);
+}
+.search-results.open{display:block}
+.search-result-item{
+  display:flex;align-items:center;gap:1rem;padding:1rem 1.2rem;
+  border-bottom:1px solid var(--border);cursor:pointer;transition:background .2s;
+}
+.search-result-item:hover{background:rgba(245,200,66,0.05)}
+.sri-en{font-weight:600;color:var(--text);font-family:'Space Grotesk',sans-serif}
+.sri-uz{color:var(--text2);font-size:0.85rem}
+.sri-badge{margin-left:auto;background:rgba(245,200,66,0.1);border:1px solid var(--border2);border-radius:50px;padding:2px 10px;font-size:0.7rem;color:var(--gold)}
+.sri-divider{padding:0.6rem 1.2rem;font-size:0.7rem;color:var(--text3);text-transform:uppercase;letter-spacing:1px;background:rgba(245,200,66,0.03);border-bottom:1px solid var(--border)}
+.sri-loading{padding:1.5rem;text-align:center;color:var(--text3);font-size:0.9rem}
+
+/* PAGE HEADER */
+.page-header{padding:2rem 3rem 1.5rem;border-bottom:1px solid var(--border);margin-bottom:2rem}
+.page-header h1{font-family:'Space Grotesk',sans-serif;font-size:1.8rem;font-weight:600;color:var(--text)}
+.page-header p{color:var(--text2);font-size:0.9rem;margin-top:4px}
+
+/* TOPIC TABS */
+.topic-nav{display:flex;gap:0.5rem;padding:0 3rem 1.5rem;flex-wrap:wrap}
+.topic-btn{
+  background:var(--card);border:1px solid var(--border);border-radius:50px;
+  padding:8px 18px;font-size:0.8rem;color:var(--text2);cursor:pointer;
+  font-family:'Inter',sans-serif;transition:all .2s;display:flex;align-items:center;gap:6px;
+}
+.topic-btn:hover{border-color:var(--border2);color:var(--gold)}
+.topic-btn.active{background:rgba(245,200,66,0.12);border-color:var(--gold);color:var(--gold);font-weight:500}
+.topic-count{background:rgba(245,200,66,0.15);border-radius:50px;padding:1px 8px;font-size:0.7rem}
+
+/* WORD GRID */
+.word-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1rem;padding:0 3rem 3rem}
+.word-card{
+  background:var(--card);border:1px solid var(--border);border-radius:var(--r2);
+  padding:1.4rem;cursor:pointer;transition:all .3s;position:relative;overflow:hidden;
+  group:true;
+}
+.word-card::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(245,200,66,0.05),transparent);
+  opacity:0;transition:opacity .3s;border-radius:var(--r2);
+}
+.word-card:hover{border-color:var(--border2);transform:translateY(-3px);box-shadow:var(--glow)}
+.word-card:hover::after{opacity:1}
+.wc-num{font-size:0.68rem;color:var(--text3);font-weight:500;margin-bottom:8px;letter-spacing:0.5px}
+.wc-en{font-family:'Space Grotesk',sans-serif;font-size:1.05rem;font-weight:600;color:var(--text);margin-bottom:5px}
+.wc-uz{font-size:0.85rem;color:var(--text2);margin-bottom:12px;line-height:1.4}
+.wc-bottom{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.wc-topic-badge{background:rgba(245,200,66,0.1);border:1px solid rgba(245,200,66,0.2);border-radius:50px;padding:3px 10px;font-size:0.68rem;color:var(--gold2);font-weight:500}
+.wc-actions{display:flex;gap:6px;margin-left:auto}
+.wc-btn{background:var(--dark3);border:1px solid var(--border);border-radius:8px;padding:5px 10px;font-size:0.72rem;color:var(--text2);cursor:pointer;transition:all .2s;font-family:'Inter',sans-serif;display:flex;align-items:center;gap:4px}
+.wc-btn:hover{background:rgba(245,200,66,0.1);border-color:var(--border2);color:var(--gold)}
+.wc-btn.saved{background:rgba(245,200,66,0.1);border-color:rgba(245,200,66,0.3);color:var(--gold)}
+.wc-learned{position:absolute;top:10px;right:10px;background:rgba(245,200,66,0.15);border:1px solid rgba(245,200,66,0.3);border-radius:50px;padding:2px 8px;font-size:0.65rem;color:var(--gold);font-weight:600}
+
+/* FLASHCARD */
+.fc-section{padding:2rem 3rem;max-width:700px;margin:0 auto}
+.fc-controls-top{display:flex;gap:0.8rem;margin-bottom:1.5rem;flex-wrap:wrap;align-items:center}
+.fc-progress{margin-bottom:2rem}
+.fc-prog-bar{height:4px;background:var(--card2);border-radius:4px;overflow:hidden;margin-bottom:8px}
+.fc-prog-fill{height:100%;background:var(--grad);border-radius:4px;transition:width .4s}
+.fc-prog-info{display:flex;justify-content:space-between;font-size:0.8rem;color:var(--text3)}
+
+.flashcard-3d{perspective:1000px;margin-bottom:2rem}
+.fc-inner{
+  position:relative;width:100%;min-height:300px;
+  transform-style:preserve-3d;transition:transform .6s cubic-bezier(.175,.885,.32,1.275);cursor:pointer;
+}
+.fc-inner.flipped{transform:rotateY(180deg)}
+.fc-front,.fc-back{
+  position:absolute;inset:0;backface-visibility:hidden;
+  background:var(--card);border:1px solid var(--border2);border-radius:var(--r3);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:2.5rem;text-align:center;box-shadow:var(--glow);
+}
+.fc-back{transform:rotateY(180deg);background:var(--card2)}
+.fc-lbl{font-size:0.7rem;color:var(--text3);text-transform:uppercase;letter-spacing:2px;margin-bottom:1rem}
+.fc-word{font-family:'Space Grotesk',sans-serif;font-size:2.2rem;font-weight:700;color:var(--gold);margin-bottom:8px}
+.fc-phonetic{font-size:0.9rem;color:var(--text3);margin-bottom:1rem;font-style:italic}
+.fc-hint{font-size:0.8rem;color:var(--text3)}
+.fc-translation{font-size:1.5rem;font-weight:600;color:var(--text);margin-bottom:8px}
+.fc-topic-tag{background:rgba(245,200,66,0.1);border:1px solid var(--border2);border-radius:50px;padding:4px 14px;font-size:0.75rem;color:var(--gold)}
+
+.fc-btns{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap}
+.fc-action{
+  border:none;border-radius:50px;padding:0.9rem 1.8rem;font-size:0.9rem;
+  cursor:pointer;font-family:'Inter',sans-serif;font-weight:500;transition:all .2s;
+}
+.fc-action.wrong{background:rgba(255,80,80,0.12);color:#FF5050;border:1px solid rgba(255,80,80,0.25)}
+.fc-action.wrong:hover{background:rgba(255,80,80,0.25)}
+.fc-action.right{background:rgba(80,220,120,0.12);color:#50DC78;border:1px solid rgba(80,220,120,0.25)}
+.fc-action.right:hover{background:rgba(80,220,120,0.25)}
+.fc-action.next{background:var(--grad);color:#000;font-weight:600}
+.fc-action.next:hover{box-shadow:0 0 30px rgba(245,200,66,0.4)}
+.fc-action.ctrl{background:var(--card);color:var(--text2);border:1px solid var(--border)}
+.fc-action.ctrl:hover{border-color:var(--border2);color:var(--gold)}
+
+/* QUIZ */
+.quiz-section{padding:2rem 3rem;max-width:750px;margin:0 auto}
+.quiz-topbar{display:flex;align-items:center;gap:1.5rem;margin-bottom:2rem;flex-wrap:wrap}
+.quiz-score-pill{background:rgba(245,200,66,0.1);border:1px solid var(--border2);border-radius:50px;padding:8px 20px;font-size:0.9rem;color:var(--gold);font-weight:600;font-family:'Space Grotesk',sans-serif}
+.quiz-timer-pill{background:var(--card);border:1px solid var(--border);border-radius:50px;padding:8px 20px;font-size:0.85rem;color:var(--text2)}
+.quiz-qnum{margin-left:auto;font-size:0.85rem;color:var(--text3)}
+.quiz-prog{margin-bottom:2rem}
+.quiz-prog-bar{height:3px;background:var(--card2);border-radius:3px;overflow:hidden}
+.quiz-prog-fill{height:100%;background:var(--grad);border-radius:3px;transition:width .4s}
+
+.quiz-q-card{background:var(--card);border:1px solid var(--border2);border-radius:var(--r2);padding:2.5rem;text-align:center;margin-bottom:1.5rem;box-shadow:var(--glow)}
+.quiz-q-type{font-size:0.7rem;color:var(--text3);text-transform:uppercase;letter-spacing:2px;margin-bottom:1rem}
+.quiz-q-word{font-family:'Space Grotesk',sans-serif;font-size:2rem;font-weight:700;color:var(--gold)}
+.quiz-q-audio{background:none;border:1px solid var(--border2);border-radius:50px;padding:6px 16px;color:var(--text2);cursor:pointer;font-size:0.8rem;margin-top:1rem;font-family:'Inter',sans-serif;transition:all .2s}
+.quiz-q-audio:hover{border-color:var(--gold);color:var(--gold)}
+
+.quiz-opts{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.5rem}
+.quiz-opt{
+  background:var(--card);border:1.5px solid var(--border);border-radius:var(--r);
+  padding:1.1rem 1.2rem;cursor:pointer;text-align:center;transition:all .25s;
+  font-size:0.9rem;font-family:'Inter',sans-serif;color:var(--text);line-height:1.4;
+}
+.quiz-opt:hover:not(.locked){border-color:var(--border2);background:rgba(245,200,66,0.05);color:var(--gold)}
+.quiz-opt.correct{background:rgba(80,220,120,0.12);border-color:#50DC78;color:#50DC78}
+.quiz-opt.wrong{background:rgba(255,80,80,0.1);border-color:#FF5050;color:#FF5050}
+.quiz-opt.locked{cursor:default}
+
+.quiz-result{text-align:center;padding:4rem 2rem}
+.qr-trophy{font-size:4rem;margin-bottom:1rem}
+.qr-title{font-family:'Space Grotesk',sans-serif;font-size:2rem;font-weight:700;margin-bottom:0.5rem}
+.qr-score{font-family:'Space Grotesk',sans-serif;font-size:4rem;font-weight:700;background:var(--grad3);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin:1rem 0}
+.qr-msg{color:var(--text2);margin-bottom:2rem}
+.qr-stats{display:flex;gap:2rem;justify-content:center;margin-bottom:2rem;flex-wrap:wrap}
+.qr-stat{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:1rem 1.5rem;text-align:center}
+.qr-stat .n{font-family:'Space Grotesk',sans-serif;font-size:1.5rem;font-weight:700;color:var(--gold)}
+.qr-stat .l{font-size:0.75rem;color:var(--text3);margin-top:2px}
+
+/* AUDIO PAGE */
+.audio-section{padding:2rem 3rem;max-width:800px}
+.audio-search-bar{
+  width:100%;background:var(--card);border:1.5px solid var(--border2);
+  border-radius:var(--r);padding:0.9rem 1.2rem;
+  font-size:0.95rem;color:var(--text);font-family:'Inter',sans-serif;outline:none;
+  margin-bottom:1.5rem;transition:border-color .2s;
+}
+.audio-search-bar:focus{border-color:var(--gold)}
+.audio-list{display:flex;flex-direction:column;gap:0.8rem}
+.audio-item{
+  background:var(--card);border:1px solid var(--border);border-radius:var(--r);
+  padding:1rem 1.4rem;display:flex;align-items:center;gap:1rem;transition:all .2s;
+}
+.audio-item:hover{border-color:var(--border2);box-shadow:0 4px 20px rgba(0,0,0,0.3)}
+.audio-play{
+  background:var(--grad);border:none;border-radius:50%;
+  width:44px;height:44px;display:flex;align-items:center;justify-content:center;
+  cursor:pointer;flex-shrink:0;transition:all .2s;box-shadow:0 0 15px rgba(245,200,66,0.3);
+}
+.audio-play:hover{transform:scale(1.1);box-shadow:0 0 25px rgba(245,200,66,0.5)}
+.audio-play svg{width:16px;height:16px;fill:#000;margin-left:2px}
+.audio-info{flex:1}
+.audio-en{font-weight:600;font-family:'Space Grotesk',sans-serif;color:var(--text)}
+.audio-uz{color:var(--text2);font-size:0.82rem;margin-top:2px}
+.audio-wave{display:flex;gap:2px;align-items:center;height:20px}
+.audio-wave span{width:3px;background:var(--gold);border-radius:3px;animation:wave 1s ease-in-out infinite;opacity:0}
+.audio-wave span:nth-child(1){animation-delay:0s;height:8px}
+.audio-wave span:nth-child(2){animation-delay:0.1s;height:14px}
+.audio-wave span:nth-child(3){animation-delay:0.2s;height:10px}
+.audio-wave span:nth-child(4){animation-delay:0.3s;height:16px}
+.audio-wave span:nth-child(5){animation-delay:0.4s;height:8px}
+.audio-item.playing .audio-wave span{opacity:1}
+@keyframes wave{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.8)}}
+
+/* CONTACT PAGE */
+.contact-section{padding:2rem 3rem;max-width:700px}
+.contact-card{background:var(--card);border:1px solid var(--border2);border-radius:var(--r3);padding:2.5rem;box-shadow:var(--glow)}
+.contact-icon-wrap{width:80px;height:80px;border-radius:50%;background:var(--grad);display:flex;align-items:center;justify-content:center;font-size:2rem;margin:0 auto 2rem;box-shadow:0 0 40px rgba(245,200,66,0.4)}
+.contact-title{font-family:'Space Grotesk',sans-serif;font-size:1.6rem;font-weight:600;text-align:center;margin-bottom:0.5rem}
+.contact-sub{color:var(--text2);text-align:center;margin-bottom:2rem;font-size:0.9rem;line-height:1.6}
+.contact-links{display:flex;flex-direction:column;gap:1rem}
+.contact-link{
+  display:flex;align-items:center;gap:1rem;
+  background:var(--dark3);border:1px solid var(--border);border-radius:var(--r);
+  padding:1.2rem 1.4rem;text-decoration:none;transition:all .2s;
+  color:var(--text);
+}
+.contact-link:hover{border-color:var(--border2);background:rgba(245,200,66,0.05);box-shadow:var(--glow)}
+.cl-icon{font-size:1.5rem;width:40px;text-align:center}
+.cl-info .cl-name{font-weight:600;font-size:0.95rem}
+.cl-info .cl-val{color:var(--gold);font-size:0.85rem;margin-top:2px}
+.cl-arrow{margin-left:auto;color:var(--text3);font-size:1.2rem;transition:transform .2s}
+.contact-link:hover .cl-arrow{transform:translateX(4px);color:var(--gold)}
+
+/* FAQ CARDS */
+.faq-list{display:flex;flex-direction:column;gap:0.8rem;margin-top:2rem}
+.faq-item{background:var(--dark3);border:1px solid var(--border);border-radius:var(--r);overflow:hidden}
+.faq-q{padding:1.1rem 1.4rem;cursor:pointer;font-weight:500;color:var(--text2);transition:color .2s;display:flex;justify-content:space-between;align-items:center}
+.faq-q:hover{color:var(--gold)}
+.faq-q.open{color:var(--gold)}
+.faq-a{display:none;padding:0 1.4rem 1.1rem;color:var(--text3);font-size:0.875rem;line-height:1.6}
+.faq-a.open{display:block}
+
+/* TOAST */
+.toast{
+  position:fixed;bottom:2rem;left:50%;transform:translateX(-50%) translateY(80px);
+  background:var(--grad);color:#000;padding:0.8rem 1.8rem;border-radius:50px;
+  font-size:0.85rem;font-weight:600;z-index:999;transition:transform .35s cubic-bezier(.175,.885,.32,1.275);
+  white-space:nowrap;
+}
+.toast.show{transform:translateX(-50%) translateY(0)}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:var(--dark)}
+::-webkit-scrollbar-thumb{background:var(--card3);border-radius:6px}
+::-webkit-scrollbar-thumb:hover{background:var(--gold4)}
+
+/* RESPONSIVE */
+@media(max-width:768px){
+  .sidebar{width:56px}.main{margin-left:56px}
+  .word-grid,.quiz-opts{grid-template-columns:1fr}
+  .hero-float{display:none}
+  .hero-section,.search-section,.page-header,.topic-nav,.word-grid,.quiz-section,.fc-section,.audio-section,.contact-section{padding-left:1.5rem;padding-right:1.5rem}
+  .hero-title{font-size:2rem}
+}
+
+/* PROGRESS RING */
+.prog-ring{transform:rotate(-90deg)}
+.prog-ring-bg{fill:none;stroke:var(--card2);stroke-width:3}
+.prog-ring-fill{fill:none;stroke:url(#gold-grad);stroke-width:3;stroke-linecap:round;transition:stroke-dashoffset .5s}
+
+/* WORD COUNT BADGE */
+.wcount-badge{background:var(--card2);border:1px solid var(--border);border-radius:8px;padding:4px 12px;font-size:0.75rem;color:var(--text2)}
+
+/* SECTION DIVIDER */
+.sec-div{height:1px;background:linear-gradient(90deg,transparent,var(--border2),transparent);margin:2rem 3rem}
+</style>
+</head>
+<body>
+
+<canvas id="bg-canvas"></canvas>
+
+<!-- SIDEBAR -->
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-logo" onclick="goPage('home')">L</div>
+  <button class="nav-item active" id="nav-home" onclick="goPage('home')">
+    <span class="nav-icon">🏠</span><span class="nav-label">Bosh sahifa</span>
+  </button>
+  <button class="nav-item" id="nav-vocab" onclick="goPage('vocab')">
+    <span class="nav-icon">📖</span><span class="nav-label">Lug'at</span>
+  </button>
+  <button class="nav-item" id="nav-flashcard" onclick="goPage('flashcard')">
+    <span class="nav-icon">🃏</span><span class="nav-label">Flashcard</span>
+  </button>
+  <button class="nav-item" id="nav-quiz" onclick="goPage('quiz')">
+    <span class="nav-icon">🎯</span><span class="nav-label">Quiz</span>
+  </button>
+  <button class="nav-item" id="nav-audio" onclick="goPage('audio')">
+    <span class="nav-icon">🔊</span><span class="nav-label">Talaffuz</span>
+  </button>
+  <div class="sidebar-bottom">
+    <button class="nav-item" id="nav-contact" onclick="goPage('contact')">
+      <span class="nav-icon">💬</span><span class="nav-label">Bog'lanish</span>
+    </button>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- HOME PAGE -->
+  <div class="page active" id="page-home">
+    <div class="hero-section">
+      <div class="hero-eyebrow">
+        <span>LIVE</span> Ingliz tili platformasi
+      </div>
+      <h1 class="hero-title">
+        <span class="line1">Ingliz tilini</span>
+        <span class="line2">professional o'rgan</span>
+      </h1>
+      <p class="hero-sub">312 ta tanlangan so'z, flashcard, quiz va audio talaffuz bilan ingliz tilini tez va samarali egallang.</p>
+      <div class="hero-cta">
+        <button class="btn-primary" onclick="goPage('vocab')">Lug'atni o'rganish →</button>
+        <button class="btn-secondary" onclick="goPage('quiz')">Quiz boshlash</button>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat"><div class="num">312</div><div class="lbl">Jami so'zlar</div></div>
+        <div class="hero-stat"><div class="num" id="hs-learned">0</div><div class="lbl">O'rganildi</div></div>
+        <div class="hero-stat"><div class="num">8</div><div class="lbl">Mavzular</div></div>
+        <div class="hero-stat"><div class="num" id="hs-best">—</div><div class="lbl">Eng yuqori ball</div></div>
+      </div>
+    </div>
+
+    <!-- SEARCH -->
+    <div class="search-section">
+      <div class="search-container">
+        <span class="search-icon-wrap">🔍</span>
+        <input class="search-bar" id="main-search" type="text" placeholder="So'z qidiring... yoki internetdan izlang" oninput="handleSearch(this.value)" onblur="closeSearch()" onfocus="handleSearch(this.value)">
+        <div class="search-results" id="search-results"></div>
+      </div>
+    </div>
+
+    <!-- TOPIC QUICK ACCESS -->
+    <div style="padding:0 3rem 3rem">
+      <div style="font-size:0.75rem;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:1rem">Mavzular bo'yicha</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:0.8rem">
+        <div class="topic-quick-card" onclick="goPageTopic('vocab','crime')" style="background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:1.2rem;cursor:pointer;transition:all .2s">
+          <div style="font-size:1.8rem;margin-bottom:8px">⚖️</div>
+          <div style="font-weight:600;font-size:0.9rem;color:var(--text)">Jinoyat</div>
+          <div style="font-size:0.75rem;color:var(--text3);margin-top:2px">21 so'z</div>
+        </div>
+        <div class="topic-quick-card" onclick="goPageTopic('vocab','economy')" style="background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:1.2rem;cursor:pointer;transition:all .2s">
+          <div style="font-size:1.8rem;margin-bottom:8px">💰</div>
+          <div style="font-weight:600;font-size:0.9rem;color:var(--text)">Iqtisod</div>
+          <div style="font-size:0.75rem;color:var(--text3);margin-top:2px">36 so'z</div>
+        </div>
+        <div class="topic-quick-card" onclick="goPageTopic('vocab','psychology')" style="background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:1.2rem;cursor:pointer;transition:all .2s">
+          <div style="font-size:1.8rem;margin-bottom:8px">🧠</div>
+          <div style="font-weight:600;font-size:0.9rem;color:var(--text)">Psixologiya</div>
+          <div style="font-size:0.75rem;color:var(--text3);margin-top:2px">28 so'z</div>
+        </div>
+        <div class="topic-quick-card" onclick="goPageTopic('vocab','nature')" style="background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:1.2rem;cursor:pointer;transition:all .2s">
+          <div style="font-size:1.8rem;margin-bottom:8px">🌿</div>
+          <div style="font-weight:600;font-size:0.9rem;color:var(--text)">Tabiat</div>
+          <div style="font-size:0.75rem;color:var(--text3);margin-top:2px">30 so'z</div>
+        </div>
+        <div class="topic-quick-card" onclick="goPageTopic('vocab','science')" style="background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:1.2rem;cursor:pointer;transition:all .2s">
+          <div style="font-size:1.8rem;margin-bottom:8px">🔬</div>
+          <div style="font-weight:600;font-size:0.9rem;color:var(--text)">Fan</div>
+          <div style="font-size:0.75rem;color:var(--text3);margin-top:2px">16 so'z</div>
+        </div>
+        <div class="topic-quick-card" onclick="goPageTopic('vocab','society')" style="background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:1.2rem;cursor:pointer;transition:all .2s">
+          <div style="font-size:1.8rem;margin-bottom:8px">🌍</div>
+          <div style="font-weight:600;font-size:0.9rem;color:var(--text)">Jamiyat</div>
+          <div style="font-size:0.75rem;color:var(--text3);margin-top:2px">17 so'z</div>
+        </div>
+        <div class="topic-quick-card" onclick="goPageTopic('vocab','home')" style="background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:1.2rem;cursor:pointer;transition:all .2s">
+          <div style="font-size:1.8rem;margin-bottom:8px">🏠</div>
+          <div style="font-weight:600;font-size:0.9rem;color:var(--text)">Uy</div>
+          <div style="font-size:0.75rem;color:var(--text3);margin-top:2px">8 so'z</div>
+        </div>
+        <div class="topic-quick-card" onclick="goPageTopic('vocab','general')" style="background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:1.2rem;cursor:pointer;transition:all .2s">
+          <div style="font-size:1.8rem;margin-bottom:8px">📝</div>
+          <div style="font-weight:600;font-size:0.9rem;color:var(--text)">Umumiy</div>
+          <div style="font-size:0.75rem;color:var(--text3);margin-top:2px">156 so'z</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FLOATING CARDS DEMO -->
+    <div class="hero-float">
+      <div class="float-card"><div class="fc-en">resilience</div><div class="fc-uz">bardoshlilik</div><div class="fc-topic">Psixologiya</div></div>
+      <div class="float-card"><div class="fc-en">economy</div><div class="fc-uz">iqtisod</div><div class="fc-topic">Iqtisodiyot</div></div>
+      <div class="float-card"><div class="fc-en">ecosystem</div><div class="fc-uz">ekotizim</div><div class="fc-topic">Tabiat</div></div>
+    </div>
+  </div>
+
+  <!-- VOCAB PAGE -->
+  <div class="page" id="page-vocab">
+    <div class="page-header">
+      <h1>📖 Lug'at</h1>
+      <p>312 ta so'z — mavzu bo'yicha o'rganib chiqing</p>
+    </div>
+    <div class="topic-nav" id="topic-nav">
+      <button class="topic-btn active" onclick="setTopic('all',this)">Hammasi <span class="topic-count">312</span></button>
+      <button class="topic-btn" onclick="setTopic('crime',this)">⚖️ Jinoyat <span class="topic-count">21</span></button>
+      <button class="topic-btn" onclick="setTopic('economy',this)">💰 Iqtisod <span class="topic-count">36</span></button>
+      <button class="topic-btn" onclick="setTopic('psychology',this)">🧠 Psixologiya <span class="topic-count">28</span></button>
+      <button class="topic-btn" onclick="setTopic('nature',this)">🌿 Tabiat <span class="topic-count">30</span></button>
+      <button class="topic-btn" onclick="setTopic('science',this)">🔬 Fan <span class="topic-count">16</span></button>
+      <button class="topic-btn" onclick="setTopic('society',this)">🌍 Jamiyat <span class="topic-count">17</span></button>
+      <button class="topic-btn" onclick="setTopic('home',this)">🏠 Uy <span class="topic-count">8</span></button>
+      <button class="topic-btn" onclick="setTopic('general',this)">📝 Umumiy <span class="topic-count">156</span></button>
+    </div>
+    <div class="word-grid" id="word-grid"></div>
+  </div>
+
+  <!-- FLASHCARD PAGE -->
+  <div class="page" id="page-flashcard">
+    <div class="page-header">
+      <h1>🃏 Flashcard</h1>
+      <p>Kartochkani aylantiring — tarjimasini ko'ring va audio eshiting</p>
+    </div>
+    <div class="fc-section">
+      <div class="fc-controls-top">
+        <button class="fc-action ctrl" onclick="shuffleFC()">🔀 Aralashtirish</button>
+        <button class="fc-action ctrl" onclick="resetFC()">🔄 Qaytadan</button>
+        <div style="margin-left:auto" class="wcount-badge" id="fc-topic-badge">Hammasi</div>
+      </div>
+      <div class="fc-progress">
+        <div class="fc-prog-bar"><div class="fc-prog-fill" id="fc-prog-fill" style="width:0%"></div></div>
+        <div class="fc-prog-info"><span id="fc-curr">1</span> / <span id="fc-tot">312</span><span id="fc-learned-info">0 ta yodlandi</span></div>
+      </div>
+      <div class="flashcard-3d">
+        <svg style="position:absolute;width:0;height:0"><defs><linearGradient id="gold-grad" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#F5C842"/><stop offset="100%" stop-color="#E8A800"/></linearGradient></defs></svg>
+        <div class="fc-inner" id="fc-inner" onclick="flipFC()">
+          <div class="fc-front">
+            <div class="fc-lbl">INGLIZCHA SO'Z</div>
+            <div class="fc-word" id="fc-word-front">—</div>
+            <div class="fc-hint">Aylantirish uchun bosing</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-lbl">O'ZBEK TARJIMASI</div>
+            <div class="fc-translation" id="fc-word-back">—</div>
+            <div style="font-size:0.85rem;color:var(--text2);margin-bottom:12px" id="fc-en-small"></div>
+            <div class="fc-topic-tag" id="fc-topic-back"></div>
+          </div>
+        </div>
+      </div>
+      <div class="fc-btns">
+        <button class="fc-action wrong" onclick="markFC(false)">❌ Bilmadim</button>
+        <button class="fc-action next" onclick="nextFC()">Keyingisi →</button>
+        <button class="fc-action right" onclick="markFC(true)">✅ Bildim!</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- QUIZ PAGE -->
+  <div class="page" id="page-quiz">
+    <div class="page-header">
+      <h1>🎯 Quiz</h1>
+      <p>Barcha 312 so'zdan 20 ta savol — to'g'ri javobni toping!</p>
+    </div>
+    <div class="quiz-section">
+      <div id="quiz-game-area">
+        <div class="quiz-topbar">
+          <div class="quiz-score-pill">⭐ <span id="q-score">0</span> ball</div>
+          <div class="quiz-timer-pill">⏱ <span id="q-timer">0:00</span></div>
+          <div class="quiz-qnum" id="q-num">1 / 20</div>
+        </div>
+        <div class="quiz-prog"><div class="quiz-prog-bar"><div class="quiz-prog-fill" id="q-prog-fill" style="width:5%"></div></div></div>
+        <div class="quiz-q-card">
+          <div class="quiz-q-type">BU SO'ZNI O'ZBEK TILIDA TOPING</div>
+          <div class="quiz-q-word" id="q-word">—</div>
+          <button class="quiz-q-audio" onclick="speakIt(currentQWord)" id="q-audio-btn">🔊 Eshitish</button>
+        </div>
+        <div class="quiz-opts" id="q-opts"></div>
+        <div style="text-align:center">
+          <button class="fc-action ctrl" onclick="startQuiz()">🔄 Yangidan boshlash</button>
+        </div>
+      </div>
+      <div id="quiz-result-area" style="display:none" class="quiz-result">
+        <div class="qr-trophy" id="qr-trophy">🏆</div>
+        <div class="qr-title">Quiz tugadi!</div>
+        <div class="qr-score" id="qr-score">200 ball</div>
+        <div class="qr-msg" id="qr-msg"></div>
+        <div class="qr-stats">
+          <div class="qr-stat"><div class="n" id="qr-correct">0</div><div class="l">To'g'ri</div></div>
+          <div class="qr-stat"><div class="n" id="qr-wrong">0</div><div class="l">Noto'g'ri</div></div>
+          <div class="qr-stat"><div class="n" id="qr-time">0:00</div><div class="l">Vaqt</div></div>
+        </div>
+        <button class="btn-primary" onclick="startQuiz()">🔄 Qaytadan o'ynash</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- AUDIO PAGE -->
+  <div class="page" id="page-audio">
+    <div class="page-header">
+      <h1>🔊 Talaffuz</h1>
+      <p>Har bir so'zni ingliz tilida eshiting va takrorlang</p>
+    </div>
+    <div class="audio-section">
+      <input class="audio-search-bar" type="text" placeholder="So'z qidiring..." oninput="filterAudio(this.value)">
+      <div class="audio-list" id="audio-list"></div>
+    </div>
+  </div>
+
+  <!-- CONTACT PAGE -->
+  <div class="page" id="page-contact">
+    <div class="page-header">
+      <h1>💬 Bog'lanish</h1>
+      <p>Savol, maslahat yoki muammo bo'lsa — biz bilan bog'laning</p>
+    </div>
+    <div class="contact-section">
+      <div class="contact-card">
+        <div class="contact-icon-wrap">💬</div>
+        <div class="contact-title">Yordam kerakmi?</div>
+        <div class="contact-sub">So'z qo'shish, sayt haqida fikr bildirish yoki ingliz tili bo'yicha savollar uchun Telegram orqali murojaat qiling.</div>
+        <div class="contact-links">
+          <a href="https://t.me/ErkinovTOP" target="_blank" class="contact-link">
+            <div class="cl-icon">✈️</div>
+            <div class="cl-info">
+              <div class="cl-name">Telegram</div>
+              <div class="cl-val">@ErkinovTOP</div>
+            </div>
+            <div class="cl-arrow">→</div>
+          </a>
+        </div>
+      </div>
+
+      <div class="faq-list">
+        <div style="font-size:0.75rem;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:0.5rem;margin-top:2rem">Ko'p so'raladigan savollar</div>
+        <div class="faq-item">
+          <div class="faq-q" onclick="toggleFaq(this)">Yangi so'zlar qachon qo'shiladi? <span>+</span></div>
+          <div class="faq-a">Har hafta yangi so'z ro'yxatlari qo'shiladi. Telegram kanalimizga obuna bo'ling — yangilanishlar haqida birinchi bilib turing!</div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-q" onclick="toggleFaq(this)">O'z so'zimni qo'sha olamanmi? <span>+</span></div>
+          <div class="faq-a">Ha! @ErkinovTOP ga so'z ro'yxatingizni yuboring — tekshirib, keyingi yangilanishda qo'shamiz.</div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-q" onclick="toggleFaq(this)">Sayt bepulmi? <span>+</span></div>
+          <div class="faq-a">Ha, LexiUz to'liq bepul! Barcha funksiyalar — lug'at, flashcard, quiz va audio — hammasi ochiq.</div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-q" onclick="toggleFaq(this)">Talaffuz nega ba'zida ishlamaydi? <span>+</span></div>
+          <div class="faq-a">Talaffuz funksiyasi brauzeringizning Speech Synthesis API'siga bog'liq. Chrome va Edge da eng yaxshi ishlaydi. Muammo bo'lsa, sahifani yangilang.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ============ DATA ============
+const WORDS=[{n:1,en:"tendencies",uz:"moyillik",topic:"psychology"},{n:2,en:"certain",uz:"aniq",topic:"general"},{n:3,en:"impossible",uz:"imkonsiz",topic:"general"},{n:4,en:"endure",uz:"chidamoq",topic:"psychology"},{n:5,en:"cope with",uz:"uddalamoq",topic:"psychology"},{n:6,en:"speculates",uz:"taxmin qilmoq",topic:"general"},{n:7,en:"warden",uz:"nazoratchi",topic:"crime"},{n:8,en:"block of",uz:"yopmoq",topic:"general"},{n:9,en:"scraper",uz:"mix",topic:"general"},{n:10,en:"made of",uz:"dan yasalgan",topic:"general"},{n:11,en:"tend to",uz:"ga moyil",topic:"general"},{n:12,en:"domestic",uz:"uy, uyga oid",topic:"home"},{n:13,en:"arrangement",uz:"tartib",topic:"general"},{n:14,en:"rectangular",uz:"to'g'ri burchakli",topic:"general"},{n:15,en:"courtyard",uz:"hovli",topic:"home"},{n:16,en:"corrugated",uz:"to'lqinsimon",topic:"general"},{n:17,en:"iron",uz:"temir",topic:"general"},{n:18,en:"hatch",uz:"podvod",topic:"general"},{n:19,en:"separate",uz:"ajratmoq",topic:"general"},{n:20,en:"commit",uz:"sodir qilmoq",topic:"crime"},{n:21,en:"crime",uz:"jinoyat",topic:"crime"},{n:22,en:"impulsive",uz:"o'ylamay ish qiladigan",topic:"psychology"},{n:23,en:"abusive",uz:"haqoratli, dag'al",topic:"crime"},{n:24,en:"rate",uz:"daraja",topic:"economy"},{n:25,en:"crime-prone",uz:"jinoyatga moyil",topic:"crime"},{n:26,en:"precisely",uz:"aynan, o'zi, xuddi",topic:"general"},{n:27,en:"complacent",uz:"ko'ngli to'q",topic:"psychology"},{n:28,en:"food",uz:"ovqat",topic:"home"},{n:29,en:"tentative",uz:"noaniq",topic:"general"},{n:30,en:"make up",uz:"pardoz qilmoq",topic:"general"},{n:31,en:"mind",uz:"aql",topic:"psychology"},{n:32,en:"influence",uz:"ta'sir qilish",topic:"psychology"},{n:33,en:"surrounding",uz:"atrofidagi",topic:"nature"},{n:34,en:"develop",uz:"rivojlantirish",topic:"economy"},{n:35,en:"promotion",uz:"lavozimga ko'tarilish",topic:"economy"},{n:36,en:"sweet",uz:"shirin",topic:"home"},{n:37,en:"frustrate",uz:"xafa qilmoq",topic:"psychology"},{n:38,en:"unpleasant",uz:"yoqimsiz",topic:"psychology"},{n:39,en:"aspect",uz:"jihati",topic:"general"},{n:40,en:"competitive",uz:"raqobatbardosh",topic:"economy"},{n:41,en:"unpredictable",uz:"oldindan aytib bo'lmaydigan",topic:"general"},{n:42,en:"especially",uz:"ayniqsa",topic:"general"},{n:43,en:"supervised",uz:"nazorat qilingan",topic:"general"},{n:44,en:"advise",uz:"maslahat",topic:"general"},{n:45,en:"escaped",uz:"qochib ketdi",topic:"crime"},{n:46,en:"lid",uz:"qopqon",topic:"general"},{n:47,en:"through",uz:"orqali",topic:"general"},{n:48,en:"dropped",uz:"tushib ketdi",topic:"general"},{n:49,en:"revolutionary",uz:"inqilobiy",topic:"society"},{n:50,en:"receive",uz:"qabul qilish",topic:"general"},{n:51,en:"possession",uz:"egalik",topic:"economy"},{n:52,en:"deliberately",uz:"ataylab",topic:"general"},{n:53,en:"broadest",uz:"eng keng",topic:"general"},{n:54,en:"circulation",uz:"aylanish",topic:"economy"},{n:55,en:"icon",uz:"belgi",topic:"general"},{n:56,en:"murder",uz:"qotillik",topic:"crime"},{n:57,en:"good looking",uz:"kelishgan",topic:"general"},{n:58,en:"protest",uz:"norozilik",topic:"society"},{n:59,en:"turmoil",uz:"tartibsizlik",topic:"society"},{n:60,en:"disruption",uz:"to'sqinlik",topic:"society"},{n:61,en:"rebellion",uz:"qo'zg'olon",topic:"society"},{n:62,en:"legacy",uz:"meros",topic:"society"},{n:63,en:"lasts",uz:"davom etish",topic:"general"},{n:64,en:"indigenous",uz:"mahalliy",topic:"society"},{n:65,en:"financial",uz:"moliyaviy",topic:"economy"},{n:66,en:"provide",uz:"ta'minlamoq",topic:"general"},{n:67,en:"relevant",uz:"aloqador",topic:"general"},{n:68,en:"chime",uz:"jarang",topic:"general"},{n:69,en:"regularly",uz:"doimiy ravishda",topic:"general"},{n:70,en:"sticky",uz:"yopishqoq",topic:"general"},{n:71,en:"annoy",uz:"jahlini chiqarmoq",topic:"psychology"},{n:72,en:"depend on",uz:"suyanmoq",topic:"general"},{n:73,en:"appear",uz:"paydo bo'lmoq",topic:"general"},{n:74,en:"stamp",uz:"marka",topic:"general"},{n:75,en:"spy",uz:"josus",topic:"crime"},{n:76,en:"impact",uz:"ta'sir",topic:"general"},{n:77,en:"appreciated",uz:"qadrlandi",topic:"psychology"},{n:78,en:"income",uz:"daromad",topic:"economy"},{n:79,en:"less than",uz:"dan kam",topic:"general"},{n:80,en:"disposable",uz:"bir martalik",topic:"general"},{n:81,en:"prevent",uz:"oldini olmoq",topic:"general"},{n:82,en:"excessive",uz:"ortiqcha",topic:"general"},{n:83,en:"rejection",uz:"rad qilish",topic:"psychology"},{n:84,en:"over consumption",uz:"ko'p iste'mol",topic:"economy"},{n:85,en:"single beret",uz:"rassom shlyapasi",topic:"general"},{n:86,en:"represent spread of",uz:"tarqalmoq",topic:"general"},{n:87,en:"represent",uz:"qatnashmoq",topic:"general"},{n:88,en:"vital",uz:"muhim",topic:"general"},{n:89,en:"garbage",uz:"axlat",topic:"nature"},{n:90,en:"doorstep",uz:"ostona",topic:"home"},{n:91,en:"warning",uz:"ogohlantirish",topic:"general"},{n:92,en:"behavior",uz:"xulq atvor",topic:"psychology"},{n:93,en:"observed",uz:"kuzatdi",topic:"science"},{n:94,en:"explore",uz:"kashf etmoq",topic:"science"},{n:95,en:"disease",uz:"kasallik",topic:"science"},{n:96,en:"declined",uz:"rad qilindi",topic:"general"},{n:97,en:"peanut",uz:"yer yong'oq",topic:"home"},{n:98,en:"transmitter",uz:"uzatuvchi moslama",topic:"science"},{n:99,en:"brain",uz:"miya",topic:"science"},{n:100,en:"death",uz:"o'lim",topic:"science"},{n:101,en:"decade",uz:"10 yillik",topic:"general"},{n:102,en:"three decades",uz:"30 yillik",topic:"general"},{n:103,en:"conduct",uz:"o'tkazmoq",topic:"general"},{n:104,en:"potentially",uz:"ehtimol",topic:"general"},{n:105,en:"devastating",uz:"vayron qiluvchi",topic:"nature"},{n:106,en:"cash flowing",uz:"pul oqimi",topic:"economy"},{n:107,en:"avail",uz:"foyda",topic:"economy"},{n:108,en:"isolating",uz:"ajratmoq",topic:"psychology"},{n:109,en:"isolate",uz:"ajratmoq",topic:"psychology"},{n:110,en:"source",uz:"manba",topic:"general"},{n:111,en:"paranoid",uz:"vasvasa",topic:"psychology"},{n:112,en:"greed",uz:"ochko'zlik",topic:"psychology"},{n:113,en:"gaining",uz:"yutish",topic:"general"},{n:114,en:"drastically",uz:"keskin",topic:"general"},{n:115,en:"wisely",uz:"donolik bilan",topic:"psychology"},{n:116,en:"express",uz:"ifodalamoq",topic:"general"},{n:117,en:"dismantle",uz:"ajratmoq",topic:"general"},{n:118,en:"litter",uz:"axlat",topic:"nature"},{n:119,en:"charter",uz:"ijara",topic:"economy"},{n:120,en:"bemoaned",uz:"afsuslandi",topic:"psychology"},{n:121,en:"enduring",uz:"chidamli",topic:"psychology"},{n:122,en:"licence",uz:"litsenziya",topic:"economy"},{n:123,en:"slight",uz:"biroz",topic:"general"},{n:124,en:"rushed",uz:"shoshildi",topic:"general"},{n:125,en:"determine",uz:"aniqlamoq",topic:"general"},{n:126,en:"speculation",uz:"taxmin",topic:"general"},{n:127,en:"editorial",uz:"muharrir maqolasi",topic:"society"},{n:128,en:"nonsense",uz:"bemanilik",topic:"general"},{n:129,en:"invokes",uz:"tilga oldi",topic:"general"},{n:130,en:"denied",uz:"rad etdi",topic:"general"},{n:131,en:"conservative",uz:"ehtiyotkor",topic:"society"},{n:132,en:"rejected",uz:"rad qilindi",topic:"general"},{n:133,en:"audience",uz:"tinglovchilar",topic:"society"},{n:134,en:"emulate",uz:"taqlid qilmoq",topic:"psychology"},{n:135,en:"prime",uz:"asosiy",topic:"general"},{n:136,en:"setting out",uz:"yo'lga chiqmoq",topic:"general"},{n:137,en:"funding",uz:"mablag' ajratish",topic:"economy"},{n:138,en:"hole",uz:"chuqurlik",topic:"general"},{n:139,en:"go through",uz:"o'tmoq, boshdan kechirmoq",topic:"general"},{n:140,en:"ran down",uz:"bosib ketmoq",topic:"general"},{n:141,en:"refused",uz:"rad qilmoq",topic:"general"},{n:142,en:"came out",uz:"chiqmoq",topic:"general"},{n:143,en:"apart",uz:"ajratib",topic:"general"},{n:144,en:"effort",uz:"harakat",topic:"general"},{n:145,en:"crawled",uz:"emaklamoq",topic:"general"},{n:146,en:"attend",uz:"qatnashmoq",topic:"general"},{n:147,en:"description",uz:"tasvir",topic:"general"},{n:148,en:"suitable",uz:"mos",topic:"general"},{n:149,en:"attractive",uz:"jolib",topic:"general"},{n:150,en:"scenery",uz:"manzara",topic:"nature"},{n:151,en:"fit in",uz:"mos tushmoq",topic:"general"},{n:152,en:"continent",uz:"qit'a",topic:"nature"},{n:153,en:"wealth",uz:"boylik",topic:"economy"},{n:154,en:"management",uz:"boshqaruv",topic:"economy"},{n:155,en:"issue",uz:"masala",topic:"general"},{n:156,en:"cualificate",uz:"sertifikat",topic:"economy"},{n:157,en:"bus tour",uz:"avtobus safari",topic:"general"},{n:158,en:"involving",uz:"o'z ichiga oluvchi",topic:"general"},{n:159,en:"chewing gum",uz:"saqich",topic:"general"},{n:160,en:"executive",uz:"rahbar",topic:"economy"},{n:161,en:"manage to",uz:"uddalamoq",topic:"general"},{n:162,en:"lawyer",uz:"huquqshunos",topic:"crime"},{n:163,en:"portable",uz:"ko'tarib yuriladigan",topic:"general"},{n:164,en:"predictable",uz:"bashorat qilinadigan",topic:"general"},{n:165,en:"aspect",uz:"jihati",topic:"general"},{n:166,en:"complicate",uz:"murakkablashtirmoq",topic:"general"},{n:167,en:"recognise",uz:"tanib olmoq",topic:"general"},{n:168,en:"capitalise",uz:"foyda ko'rmoq",topic:"economy"},{n:169,en:"financially",uz:"moliyaviy jihatdan",topic:"economy"},{n:170,en:"aggressive",uz:"tajovuzkor",topic:"psychology"},{n:171,en:"subscription",uz:"obuna",topic:"economy"},{n:172,en:"fully",uz:"to'liq",topic:"general"},{n:173,en:"commercial",uz:"savdo-sotiqqa oid",topic:"economy"},{n:174,en:"rainfall",uz:"yog'ingarchilik",topic:"nature"},{n:175,en:"breeze",uz:"yengil shamol",topic:"nature"},{n:176,en:"flooding",uz:"suv toshqini",topic:"nature"},{n:177,en:"indirectly",uz:"bilvosita",topic:"general"},{n:178,en:"paradox",uz:"g'alati holat",topic:"general"},{n:179,en:"prevent",uz:"oldini olmoq",topic:"general"},{n:180,en:"prevalent",uz:"keng tarqalgan",topic:"general"},{n:181,en:"shrub",uz:"buta",topic:"nature"},{n:182,en:"convey",uz:"yetkazmoq",topic:"general"},{n:183,en:"vulnerable",uz:"zaif",topic:"general"},{n:184,en:"drought",uz:"qurg'oqchilik",topic:"nature"},{n:185,en:"according to",uz:"ga ko'ra",topic:"general"},{n:186,en:"distance",uz:"masofa",topic:"general"},{n:187,en:"case",uz:"holat",topic:"general"},{n:188,en:"seismic",uz:"seysmik",topic:"science"},{n:189,en:"pursuit",uz:"ta'qib",topic:"crime"},{n:190,en:"misery",uz:"azob",topic:"psychology"},{n:191,en:"affluent",uz:"badavlat",topic:"economy"},{n:192,en:"concerns",uz:"xavotirlar",topic:"psychology"},{n:193,en:"armed",uz:"qurollangan",topic:"crime"},{n:194,en:"anchor",uz:"langar",topic:"nature"},{n:195,en:"jellyfish",uz:"meduza",topic:"nature"},{n:196,en:"glue",uz:"kley",topic:"general"},{n:197,en:"ultrasonic",uz:"ultratovush",topic:"science"},{n:198,en:"sting",uz:"chaqmoq",topic:"nature"},{n:199,en:"antivenin",uz:"zaharga qarshi dori",topic:"science"},{n:200,en:"massive",uz:"ulkan",topic:"general"},{n:201,en:"pain killer",uz:"og'riq qoldiruvchi",topic:"science"},{n:202,en:"victim",uz:"qurbon",topic:"crime"},{n:203,en:"underestimated",uz:"past baholangan",topic:"psychology"},{n:204,en:"bruised",uz:"ko'karib ketgan",topic:"science"},{n:205,en:"settlement",uz:"kelishuv",topic:"society"},{n:206,en:"fortress",uz:"qal'a",topic:"society"},{n:207,en:"huacas",uz:"haykallar",topic:"society"},{n:208,en:"monuments",uz:"yodgorliklar",topic:"society"},{n:209,en:"eroded",uz:"yemirilgan",topic:"nature"},{n:210,en:"hyperpolyglots",uz:"ko'p tilli odam",topic:"general"},{n:211,en:"disposal",uz:"yo'q qilish",topic:"general"},{n:212,en:"I guess",uz:"menimcha",topic:"general"},{n:213,en:"tight",uz:"qattiq",topic:"general"},{n:214,en:"striped",uz:"chiziqli",topic:"general"},{n:215,en:"initial",uz:"dastlabki",topic:"general"},{n:216,en:"forecast",uz:"bashorat",topic:"science"},{n:217,en:"award",uz:"mukofot",topic:"general"},{n:218,en:"follow",uz:"ergashmoq",topic:"general"},{n:219,en:"spreadsheet",uz:"elektron jadval",topic:"economy"},{n:220,en:"figure out",uz:"tushunib yetmoq",topic:"general"},{n:221,en:"protect",uz:"himoya qilmoq",topic:"general"},{n:222,en:"extreme",uz:"ekstremal",topic:"general"},{n:223,en:"cracking",uz:"yorilish",topic:"general"},{n:224,en:"below",uz:"pastda",topic:"general"},{n:225,en:"compares",uz:"taqqoslaydi",topic:"general"},{n:226,en:"purchase",uz:"xarid qilmoq",topic:"economy"},{n:227,en:"tough",uz:"qattiq",topic:"general"},{n:228,en:"ecosystem",uz:"ekotizim",topic:"nature"},{n:229,en:"variety",uz:"xilma-xillik",topic:"general"},{n:230,en:"basket",uz:"savat",topic:"general"},{n:231,en:"preventing",uz:"oldini olish",topic:"general"},{n:232,en:"lied about",uz:"haqida aldamoq",topic:"general"},{n:233,en:"issue",uz:"ma'lum qilmoq",topic:"general"},{n:234,en:"warning",uz:"ogohlantirish",topic:"general"},{n:235,en:"CV",uz:"tarjimai hol",topic:"economy"},{n:236,en:"resume",uz:"rezyume",topic:"economy"},{n:237,en:"bridge",uz:"ko'prik",topic:"general"},{n:238,en:"personalized",uz:"shaxsiylashtirilgan",topic:"general"},{n:239,en:"individualized",uz:"individuallashtirilgan",topic:"general"},{n:240,en:"sentences",uz:"jumlalar",topic:"general"},{n:241,en:"descending",uz:"pastga tushish",topic:"general"},{n:242,en:"particularly",uz:"ayniqsa",topic:"general"},{n:243,en:"several",uz:"bir nechta",topic:"general"},{n:244,en:"slope",uz:"yonbag'ir",topic:"nature"},{n:245,en:"set of",uz:"to'plam",topic:"general"},{n:246,en:"landing",uz:"qo'nish",topic:"general"},{n:247,en:"glad",uz:"xursand",topic:"psychology"},{n:248,en:"educate",uz:"ta'lim bermoq",topic:"general"},{n:249,en:"equipments",uz:"uskunalar",topic:"general"},{n:250,en:"success",uz:"muvaffaqiyat",topic:"general"},{n:251,en:"gap",uz:"bo'shliq",topic:"general"},{n:252,en:"current",uz:"joriy",topic:"general"},{n:253,en:"interpersonal",uz:"odamlararo",topic:"psychology"},{n:254,en:"suite",uz:"mos",topic:"general"},{n:255,en:"past",uz:"o'tmish",topic:"general"},{n:256,en:"female",uz:"ayol",topic:"general"},{n:257,en:"pavements",uz:"yo'laklar",topic:"general"},{n:258,en:"heralded",uz:"e'lon qilingan",topic:"general"},{n:259,en:"miraculous",uz:"mo'jizaviy",topic:"general"},{n:260,en:"stock",uz:"zaxira",topic:"economy"},{n:261,en:"notorious",uz:"yomon nom chiqargan",topic:"crime"},{n:262,en:"leather",uz:"teri",topic:"general"},{n:263,en:"reservoir",uz:"suv ombori",topic:"nature"},{n:264,en:"cartridge",uz:"patron, siyoh idishi",topic:"general"},{n:265,en:"rotating",uz:"aylanmoq",topic:"general"},{n:266,en:"event",uz:"voqea",topic:"general"},{n:267,en:"demanding",uz:"talabchan",topic:"psychology"},{n:268,en:"fellow",uz:"hamkasb",topic:"economy"},{n:269,en:"management",uz:"boshqaruv",topic:"economy"},{n:270,en:"informed",uz:"xabardor",topic:"general"},{n:271,en:"deals",uz:"bitimlar",topic:"economy"},{n:272,en:"facilities",uz:"qulayliklar",topic:"general"},{n:273,en:"impressed",uz:"ta'sirlangan",topic:"psychology"},{n:274,en:"the reason for",uz:"ning sababi",topic:"general"},{n:275,en:"pollution",uz:"ifloslanish",topic:"nature"},{n:276,en:"dries",uz:"quritadi",topic:"nature"},{n:277,en:"global",uz:"dunyo",topic:"general"},{n:278,en:"ineligible",uz:"huquqsiz",topic:"general"},{n:279,en:"moisture",uz:"namlik",topic:"nature"},{n:280,en:"scattered",uz:"sochilgan",topic:"general"},{n:281,en:"desiccated",uz:"quritilgan",topic:"nature"},{n:282,en:"transportable",uz:"tashishga yaroqli",topic:"general"},{n:283,en:"measure",uz:"o'lchamoq",topic:"general"},{n:284,en:"aim",uz:"maqsad",topic:"general"},{n:285,en:"reveal",uz:"oshkor qilmoq",topic:"general"},{n:286,en:"existence",uz:"mavjudlik",topic:"science"},{n:287,en:"heaven",uz:"jannat",topic:"general"},{n:288,en:"mysteries",uz:"sirlari",topic:"general"},{n:289,en:"liquid",uz:"suyuqlik",topic:"science"},{n:290,en:"observatory",uz:"rasadxona",topic:"science"},{n:291,en:"land",uz:"yer",topic:"nature"},{n:292,en:"intense",uz:"shiddatli",topic:"general"},{n:293,en:"vegetation",uz:"o'simliklar",topic:"nature"},{n:294,en:"optical",uz:"optik",topic:"science"},{n:295,en:"gather",uz:"yig'moq",topic:"general"},{n:296,en:"gender",uz:"jins",topic:"society"},{n:297,en:"bathed",uz:"o'ralgan",topic:"general"},{n:298,en:"faults",uz:"kamchiliklar",topic:"general"},{n:299,en:"clogged",uz:"tiqilib qolgan",topic:"general"},{n:300,en:"smudges",uz:"dog'lar",topic:"general"},{n:301,en:"dried",uz:"qurigan",topic:"nature"},{n:302,en:"construct",uz:"qurmoq",topic:"general"},{n:303,en:"grant",uz:"ruxsat bermoq",topic:"general"},{n:304,en:"mobility",uz:"ko'chish",topic:"general"},{n:305,en:"move",uz:"harakatlanmoq",topic:"general"},{n:306,en:"rate",uz:"daraja",topic:"economy"},{n:307,en:"level",uz:"daraja",topic:"general"},{n:308,en:"turnover",uz:"aylanma",topic:"economy"},{n:309,en:"quite",uz:"juda",topic:"general"},{n:310,en:"annual",uz:"yillik",topic:"economy"},{n:311,en:"retention",uz:"saqlab qolish",topic:"economy"},{n:312,en:"incentive",uz:"rag'bat",topic:"economy"}];
+
+// ============ STATE ============
+let learned=JSON.parse(localStorage.getItem('lx_learned')||'[]');
+let currentTopic='all';
+let fcList=[...WORDS],fcIdx=0,fcFlipped=false;
+let qScore=0,qCorrect=0,qWrong=0,qNum=0,qTotal=20,qTimer=null,qSecs=0,qBest=parseInt(localStorage.getItem('lx_best')||'0');
+let currentQWord='';
+let currentPlayingItem=null;
+
+const TOPIC_LABELS={all:'Hammasi',crime:'⚖️ Jinoyat',economy:'💰 Iqtisod',psychology:'🧠 Psixologiya',nature:'🌿 Tabiat',science:'🔬 Fan',society:'🌍 Jamiyat',home:'🏠 Uy',general:'📝 Umumiy'};
+
+// ============ THREE.JS BG ============
+(function(){
+  const canvas=document.getElementById('bg-canvas');
+  const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+  const scene=new THREE.Scene();
+  const camera=new THREE.PerspectiveCamera(60,window.innerWidth/window.innerHeight,0.1,100);
+  camera.position.z=5;
+  renderer.setSize(window.innerWidth,window.innerHeight);
+
+  const particles=[];
+  const geo=new THREE.BufferGeometry();
+  const count=800;
+  const pos=new Float32Array(count*3);
+  const col=new Float32Array(count*3);
+  for(let i=0;i<count;i++){
+    pos[i*3]=(Math.random()-0.5)*20;
+    pos[i*3+1]=(Math.random()-0.5)*20;
+    pos[i*3+2]=(Math.random()-0.5)*10;
+    const g=0.3+Math.random()*0.7;
+    col[i*3]=g*0.96;col[i*3+1]=g*0.78;col[i*3+2]=0;
+  }
+  geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  geo.setAttribute('color',new THREE.BufferAttribute(col,3));
+  const mat=new THREE.PointsMaterial({size:0.05,vertexColors:true,transparent:true,opacity:0.7});
+  const points=new THREE.Points(geo,mat);
+  scene.add(points);
+
+  // Floating geometric shapes
+  const shapes=[];
+  const goldMat=new THREE.MeshBasicMaterial({color:0xF5C842,wireframe:true,transparent:true,opacity:0.08});
+  const geos=[new THREE.OctahedronGeometry(0.8),new THREE.TetrahedronGeometry(0.6),new THREE.IcosahedronGeometry(0.7),new THREE.OctahedronGeometry(0.5)];
+  geos.forEach((g,i)=>{
+    const mesh=new THREE.Mesh(g,goldMat.clone());
+    mesh.position.set((Math.random()-0.5)*8,(Math.random()-0.5)*6,(Math.random()-0.5)*3);
+    mesh.userData={rx:Math.random()*0.005,ry:Math.random()*0.008,rz:Math.random()*0.003};
+    scene.add(mesh);shapes.push(mesh);
+  });
+
+  let t=0;
+  function animate(){
+    requestAnimationFrame(animate);
+    t+=0.002;
+    points.rotation.y=t*0.1;
+    points.rotation.x=t*0.05;
+    shapes.forEach(s=>{s.rotation.x+=s.userData.rx;s.rotation.y+=s.userData.ry;s.rotation.z+=s.userData.rz;});
+    renderer.render(scene,camera);
+  }
+  animate();
+  window.addEventListener('resize',()=>{
+    camera.aspect=window.innerWidth/window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth,window.innerHeight);
+  });
+})();
+
+// ============ NAVIGATION ============
+function goPage(name){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  const nb=document.getElementById('nav-'+name);
+  if(nb)nb.classList.add('active');
+  if(name==='vocab')renderVocab();
+  if(name==='flashcard')initFC();
+  if(name==='quiz')startQuiz();
+  if(name==='audio')renderAudio(WORDS);
+  if(name==='home')updateHomeStats();
+}
+function goPageTopic(page,topic){
+  currentTopic=topic;
+  goPage(page);
+  if(page==='vocab'){
+    document.querySelectorAll('.topic-btn').forEach(b=>{
+      b.classList.toggle('active',b.onclick&&b.onclick.toString().includes("'"+topic+"'"));
+    });
+  }
+}
+
+// ============ HOME STATS ============
+function updateHomeStats(){
+  document.getElementById('hs-learned').textContent=learned.length;
+  document.getElementById('hs-best').textContent=qBest||'—';
+}
+
+// ============ SEARCH ============
+let searchTimeout=null;
+function handleSearch(q){
+  clearTimeout(searchTimeout);
+  if(!q.trim()){closeSearch();return;}
+  const res=document.getElementById('search-results');
+  const local=WORDS.filter(w=>w.en.toLowerCase().includes(q.toLowerCase())||w.uz.toLowerCase().includes(q.toLowerCase())).slice(0,6);
+  let html='';
+  if(local.length){
+    html+='<div class="sri-divider">Lug\'atda topildi</div>';
+    html+=local.map(w=>`<div class="search-result-item" onmousedown="speakIt('${w.en}')"><div><div class="sri-en">${w.en}</div><div class="sri-uz">${w.uz}</div></div><div class="sri-badge">${TOPIC_LABELS[w.topic]||w.topic}</div></div>`).join('');
+  }
+  if(!local.length||q.length>2){
+    html+='<div class="sri-divider">Internetdan qidirish</div>';
+    html+=`<div class="search-result-item" onmousedown="searchOnline('${q}')"><div><div class="sri-en">Internetdan izlash: "${q}"</div><div class="sri-uz">Cambridge Dictionary da ochiladi</div></div><div class="sri-badge">🌐 Online</div></div>`;
+  }
+  res.innerHTML=html;
+  res.classList.add('open');
+}
+function closeSearch(){setTimeout(()=>document.getElementById('search-results').classList.remove('open'),200)}
+function searchOnline(q){window.open('https://dictionary.cambridge.org/dictionary/english/'+encodeURIComponent(q),'_blank')}
+
+// ============ VOCAB ============
+function setTopic(topic,btn){
+  currentTopic=topic;
+  document.querySelectorAll('.topic-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderVocab();
+}
+function renderVocab(){
+  const list=currentTopic==='all'?WORDS:WORDS.filter(w=>w.topic===currentTopic);
+  const grid=document.getElementById('word-grid');
+  grid.innerHTML=list.map(w=>`
+    <div class="word-card">
+      ${isLearned(w.n)?'<div class="wc-learned">✓ O\'rganildi</div>':''}
+      <div class="wc-num">#${w.n}</div>
+      <div class="wc-en">${w.en}</div>
+      <div class="wc-uz">${w.uz}</div>
+      <div class="wc-bottom">
+        <span class="wc-topic-badge">${TOPIC_LABELS[w.topic]||w.topic}</span>
+        <div class="wc-actions">
+          <button class="wc-btn ${isLearned(w.n)?'saved':''}" onclick="toggleLearn(${w.n},this)" id="wbtn-${w.n}">${isLearned(w.n)?'✓':'+ Yodla'}</button>
+          <button class="wc-btn" onclick="speakIt('${w.en}')">🔊</button>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+function isLearned(n){return learned.includes(n)}
+function toggleLearn(n,btn){
+  if(isLearned(n)){learned=learned.filter(x=>x!==n);}
+  else{learned.push(n);}
+  localStorage.setItem('lx_learned',JSON.stringify(learned));
+  renderVocab();
+  showToast(isLearned(n)?'✓ Yodlandi!':'Ro\'yxatdan olib tashlandi');
+}
+
+// ============ FLASHCARD ============
+function initFC(){
+  const list=currentTopic==='all'?WORDS:WORDS.filter(w=>w.topic===currentTopic);
+  fcList=[...list];fcIdx=0;fcFlipped=false;
+  document.getElementById('fc-tot').textContent=fcList.length;
+  document.getElementById('fc-topic-badge').textContent=TOPIC_LABELS[currentTopic]||currentTopic;
+  showFC();
+}
+function showFC(){
+  document.getElementById('fc-inner').classList.remove('flipped');fcFlipped=false;
+  if(fcIdx>=fcList.length){
+    document.getElementById('fc-word-front').textContent='Barakalla!';
+    document.getElementById('fc-curr').textContent=fcList.length;
+    document.getElementById('fc-prog-fill').style.width='100%';
+    document.getElementById('fc-learned-info').textContent=learned.length+' yodlandi';
+    return;
+  }
+  const w=fcList[fcIdx];
+  document.getElementById('fc-word-front').textContent=w.en;
+  document.getElementById('fc-word-back').textContent=w.uz;
+  document.getElementById('fc-en-small').textContent=w.en;
+  document.getElementById('fc-topic-back').textContent=TOPIC_LABELS[w.topic]||w.topic;
+  document.getElementById('fc-curr').textContent=fcIdx+1;
+  document.getElementById('fc-prog-fill').style.width=Math.round((fcIdx/fcList.length)*100)+'%';
+  document.getElementById('fc-learned-info').textContent=learned.length+' yodlandi';
+}
+function flipFC(){
+  fcFlipped=!fcFlipped;
+  document.getElementById('fc-inner').classList.toggle('flipped',fcFlipped);
+  if(fcFlipped&&fcIdx<fcList.length)speakIt(fcList[fcIdx].en);
+}
+function markFC(yes){
+  if(fcIdx>=fcList.length)return;
+  const w=fcList[fcIdx];
+  if(yes&&!isLearned(w.n)){learned.push(w.n);localStorage.setItem('lx_learned',JSON.stringify(learned));showToast('✅ Yodlandi!');}
+  else if(!yes)showToast('📚 Yana mashq qiling');
+  fcIdx++;showFC();
+}
+function nextFC(){fcIdx++;showFC();}
+function shuffleFC(){fcList=[...fcList].sort(()=>Math.random()-0.5);fcIdx=0;showFC();showToast('🔀 Aralashtirildi!')}
+function resetFC(){initFC();}
+
+// ============ QUIZ ============
+function startQuiz(){
+  qScore=0;qCorrect=0;qWrong=0;qNum=0;qSecs=0;
+  document.getElementById('quiz-game-area').style.display='block';
+  document.getElementById('quiz-result-area').style.display='none';
+  document.getElementById('q-score').textContent='0';
+  if(qTimer)clearInterval(qTimer);
+  qTimer=setInterval(()=>{qSecs++;const m=Math.floor(qSecs/60),s=qSecs%60;document.getElementById('q-timer').textContent=m+':'+(s<10?'0':'')+s;},1000);
+  nextQuestion();
+}
+function nextQuestion(){
+  if(qNum>=qTotal){endQuiz();return;}
+  document.getElementById('q-num').textContent=(qNum+1)+'/'+qTotal;
+  document.getElementById('q-prog-fill').style.width=Math.round(((qNum)/qTotal)*100)+'%';
+  const idx=Math.floor(Math.random()*WORDS.length);
+  const correct=WORDS[idx];
+  currentQWord=correct.en;
+  document.getElementById('q-word').textContent=correct.en;
+  const wrongs=WORDS.filter((_,i)=>i!==idx).sort(()=>Math.random()-0.5).slice(0,3);
+  const opts=[correct,...wrongs].sort(()=>Math.random()-0.5);
+  document.getElementById('q-opts').innerHTML=opts.map(o=>`
+    <div class="quiz-opt" onclick="checkQ(this,'${o.uz}','${correct.uz}')">${o.uz}</div>`).join('');
+}
+function checkQ(el,chosen,correct){
+  document.querySelectorAll('.quiz-opt').forEach(o=>{
+    o.classList.add('locked');
+    if(o.textContent.trim()===correct)o.classList.add('correct');
+  });
+  if(chosen===correct){el.classList.add('correct');qScore+=10;qCorrect++;document.getElementById('q-score').textContent=qScore;showToast('✅ +10 ball!');}
+  else{el.classList.add('wrong');qWrong++;showToast('❌ Noto\'g\'ri');}
+  qNum++;
+  setTimeout(nextQuestion,1300);
+}
+function endQuiz(){
+  clearInterval(qTimer);
+  if(qScore>qBest){qBest=qScore;localStorage.setItem('lx_best',qBest);}
+  document.getElementById('quiz-game-area').style.display='none';
+  document.getElementById('quiz-result-area').style.display='block';
+  document.getElementById('qr-score').textContent=qScore+' ball';
+  document.getElementById('qr-correct').textContent=qCorrect;
+  document.getElementById('qr-wrong').textContent=qWrong;
+  const m=Math.floor(qSecs/60),s=qSecs%60;
+  document.getElementById('qr-time').textContent=m+':'+(s<10?'0':'')+s;
+  const pct=Math.round(qScore/(qTotal*10)*100);
+  document.getElementById('qr-trophy').textContent=pct>=90?'🏆':pct>=70?'🥈':pct>=50?'🥉':'📚';
+  document.getElementById('qr-msg').textContent=pct>=90?'Ajoyib! Siz so\'z ustasisiz!':pct>=70?'Yaxshi natija! Davom eting!':pct>=50?'Yaxshi harakat, ko\'proq mashq qiling!':'Yana o\'qib chiqing va qayta urinib ko\'ring!';
+}
+
+// ============ AUDIO ============
+function speakIt(word){
+  if('speechSynthesis' in window){window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(word);u.lang='en-US';u.rate=0.85;window.speechSynthesis.speak(u);}
+}
+function renderAudio(list){
+  document.getElementById('audio-list').innerHTML=list.map(w=>`
+    <div class="audio-item" id="ai-${w.n}">
+      <button class="audio-play" onclick="playAudio(${w.n},'${w.en}')">
+        <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+      </button>
+      <div class="audio-info">
+        <div class="audio-en">${w.en}</div>
+        <div class="audio-uz">${w.uz}</div>
+      </div>
+      <div class="audio-wave" id="aw-${w.n}">
+        <span></span><span></span><span></span><span></span><span></span>
+      </div>
+    </div>`).join('');
+}
+function playAudio(n,word){
+  if(currentPlayingItem){document.getElementById('ai-'+currentPlayingItem).classList.remove('playing');}
+  currentPlayingItem=n;
+  document.getElementById('ai-'+n).classList.add('playing');
+  speakIt(word);
+  setTimeout(()=>{if(currentPlayingItem===n){document.getElementById('ai-'+n).classList.remove('playing');currentPlayingItem=null;}},2500);
+}
+function filterAudio(q){
+  const list=q?WORDS.filter(w=>w.en.toLowerCase().includes(q.toLowerCase())||w.uz.toLowerCase().includes(q.toLowerCase())):WORDS;
+  renderAudio(list);
+}
+
+// ============ FAQ ============
+function toggleFaq(el){
+  el.classList.toggle('open');
+  const a=el.nextElementSibling;
+  a.classList.toggle('open');
+  el.querySelector('span').textContent=el.classList.contains('open')?'−':'+';
+}
+
+// ============ TOAST ============
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2000);
+}
+
+// ============ INIT ============
+updateHomeStats();
+renderVocab();
+renderAudio(WORDS);
+
+// Topic quick card hover
+document.querySelectorAll('.topic-quick-card').forEach(c=>{
+  c.addEventListener('mouseenter',()=>{c.style.borderColor='rgba(245,200,66,0.4)';c.style.transform='translateY(-3px)';c.style.boxShadow='0 0 20px rgba(245,200,66,0.1)';});
+  c.addEventListener('mouseleave',()=>{c.style.borderColor='';c.style.transform='';c.style.boxShadow='';});
+});
+</script>
+</body>
+</html>
